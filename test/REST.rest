@@ -1,0 +1,17 @@
+POST http://127.0.0.1:3000/task/
+Content-type: application/json; charset=utf-8
+
+{
+  "tittle": "Task:123",
+  "priority": 1,
+  "tags": ["home", "home"],
+  "password": 123
+}
+
+###
+
+GET http://127.0.0.1:3000/task/all/
+
+###
+
+DELETE http://127.0.0.1:3000/task/1 HTTP/1.1
