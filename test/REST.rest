@@ -1,17 +1,39 @@
-POST http://127.0.0.1:3000/task/
+POST http://127.0.0.1:9999/movie/
 Content-type: application/json; charset=utf-8
 
 {
-  "tittle": "Task:123",
-  "priority": 1,
-  "tags": ["home", "home"],
-  "password": 123
+  "title": "Pop",
+  "releaseYear": 1994
 }
 
 ###
 
-GET http://127.0.0.1:3000/task/all/
+GET http://127.0.0.1:9999/movie/
 
 ###
 
-DELETE http://127.0.0.1:3000/task/1 HTTP/1.1
+GET http://127.0.0.1:9999/movie/2
+
+###
+
+DELETE http://127.0.0.1:9999/movie/1
+
+###
+
+PUT http://127.0.0.1:9999/movie/2
+Content-type: application/json; charset=utf-8
+
+{
+  "title": "SevenUp",
+  "releaseYear": 2004
+}
+
+###
+
+PATCH  http://127.0.0.1:9999/movie/2
+Content-type: application/json; charset=utf-8
+
+{
+  "isPublic": true
+}
+

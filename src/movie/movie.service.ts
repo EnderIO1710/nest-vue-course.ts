@@ -1,4 +1,74 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { MovieEntitie } from './entities/movie.entitie';
+import { Repository } from 'typeorm';
+import { MovieDto, updateIsPublicDto } from './dto/movie.dto';
 
 @Injectable()
-export class MovieService {}
+export class MovieService {
+  constructor(
+    @InjectRepository(MovieEntitie) 
+    private readonly movieRepository: Repository<MovieEntitie>,
+  ) {}
+
+  async findAll(): Promise<MovieEntitie[]> {
+    return await this.movieRepository.find({
+      // where: {
+      //   isAvailable: true
+      // },
+      // order: {
+      //   createdAt: 'desc'
+      // },
+    });
+  }
+
+  async findById(id: string): Promise<MovieEntitie> {
+    const movie = await this.movieRepository.findOne({
+      where: {
+        id,
+      },
+    });
+
+    if(!movie) throw new NotFoundException('Фильма нет');
+
+    return movie;
+  }
+
+  /*
+    dto: CreateMovieDto - Данные прошедшие валидацию
+    Затем используется MovieEntitie Для записи в описанную таблицу
+  */
+  async create(dto: MovieDto):Promise<MovieEntitie> {
+    const movie = this.movieRepository.create(dto);
+
+    return await this.movieRepository.save(movie);
+  }
+
+  async update(id: string, dto: MovieDto):Promise<Boolean> {
+    const movie = await this.findById(id); // Проверка по ид
+
+    Object.assign(movie, dto); 
+
+    await this.movieRepository.save(movie); // сейф в бд
+
+    return true;
+  }
+
+  async updateIsPublic(id: string, dto: updateIsPublicDto): Promise<MovieEntitie> {
+    const movie = await this.findById(id);
+
+    Object.assign(movie, dto);
+  
+    await this.movieRepository.save(movie);
+
+    return movie;
+  }
+
+  async delete(id: string): Promise<string> {
+    const movie = await this.findById(id);
+    
+    await this.movieRepository.remove(movie);
+
+    return movie.id;
+  }
+}
