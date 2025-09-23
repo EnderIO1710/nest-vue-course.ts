@@ -1,10 +1,9 @@
-import { Column, CreateDateColumn, Entity, Generated, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { ReviewEntity } from "src/review/entity/review.entity";
+import { Column, CreateDateColumn, Entity, Generated, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 @Entity({name: "movies"})
 export class MovieEntitie {
-  // @PrimaryGeneratedColumn() // Декоратор первичного ключа\
-  @PrimaryColumn()
-  @Generated('uuid')
+  @PrimaryGeneratedColumn('uuid') // Декоратор первичного ключа\
   id: string;
 
   @Column({
@@ -40,6 +39,9 @@ export class MovieEntitie {
     default: false,
   })
   isAvailable: boolean;
+
+  @OneToMany(() => ReviewEntity, (review) => review.movie)
+  reviews: ReviewEntity[];
 
   @CreateDateColumn({
     name: 'created_at',

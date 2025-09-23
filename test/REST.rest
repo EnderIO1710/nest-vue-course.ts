@@ -37,3 +37,13 @@ Content-type: application/json; charset=utf-8
   "isPublic": true
 }
 
+### Комментарии http://127.0.0.1:999/review/
+
+POST http://127.0.0.1:9999/review/
+Content-type: application/json; charset=utf-8
+
+{
+  "text": "Goood",
+  "rating": 9.6,
+  "movieId": 1
+}
