@@ -3,10 +3,11 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { MovieModule } from './movie/movie.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { getTypeOrmConfig } from './config/typeorm.config';
+// import { TypeOrmModule } from '@nestjs/typeorm';
+// import { getTypeOrmConfig } from './config/typeorm.config';
 import { ReviewModule } from './review/review.module';
 import { ActorModule } from './actor/actor.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 
 @Module({
@@ -14,11 +15,12 @@ import { ActorModule } from './actor/actor.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: getTypeOrmConfig,
-      inject: [ConfigService],
-    }),
+    // TypeOrmModule.forRootAsync({
+    //   imports: [ConfigModule],
+    //   useFactory: getTypeOrmConfig,
+    //   inject: [ConfigService],
+    // }),
+    PrismaModule,
     MovieModule,
     ReviewModule,
     ActorModule
