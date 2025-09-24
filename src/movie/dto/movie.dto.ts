@@ -1,4 +1,4 @@
-import { IsBoolean, IsInt, IsNotEmpty, IsString, Max, Min } from "class-validator";
+import { IsArray, IsBoolean, IsInt, IsNotEmpty, IsString, IsUUID, Max, Min } from "class-validator";
 
 export class MovieDto {
   @IsNotEmpty()
@@ -10,6 +10,10 @@ export class MovieDto {
   @Min(1888)
   @Max(new Date().getFullYear())
   releaseYear: number;
+
+  @IsArray()
+  @IsUUID('4', { each: true })
+  actorIds: string[];
 }
 
 export class updateIsPublicDto {

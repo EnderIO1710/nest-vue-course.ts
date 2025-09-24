@@ -1,14 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MovieEntitie } from './entities/movie.entitie';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { MovieDto, updateIsPublicDto } from './dto/movie.dto';
+import { ActorEntity } from 'src/actor/entities/actor.entity';
 
 @Injectable()
 export class MovieService {
   constructor(
     @InjectRepository(MovieEntitie) 
     private readonly movieRepository: Repository<MovieEntitie>,
+
+    @InjectRepository(ActorEntity) 
+    private readonly actorRepository: Repository<ActorEntity>,
   ) {}
 
   async findAll(): Promise<MovieEntitie[]> {
@@ -27,6 +31,7 @@ export class MovieService {
       where: {
         id,
       },
+      relations: ['actors'],
     });
 
     if(!movie) throw new NotFoundException('Фильма нет');
@@ -39,7 +44,22 @@ export class MovieService {
     Затем используется MovieEntitie Для записи в описанную таблицу
   */
   async create(dto: MovieDto):Promise<MovieEntitie> {
-    const movie = this.movieRepository.create(dto);
+    const {title, releaseYear, actorIds} = dto;
+
+    const actors = await this.actorRepository.find({
+      where: {
+        id: In(actorIds)
+      }
+    });
+
+    if (!actors || !actors.length)
+      throw new NotFoundException('asd')
+
+    const movie = this.movieRepository.create({
+      title,
+      releaseYear,
+      actors,
+    });
 
     return await this.movieRepository.save(movie);
   }

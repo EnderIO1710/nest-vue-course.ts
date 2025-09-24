@@ -1,5 +1,6 @@
+import { ActorEntity } from "src/actor/entities/actor.entity";
 import { ReviewEntity } from "src/review/entity/review.entity";
-import { Column, CreateDateColumn, Entity, Generated, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Generated, JoinTable, ManyToMany, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 @Entity({name: "movies"})
 export class MovieEntitie {
@@ -42,6 +43,20 @@ export class MovieEntitie {
 
   @OneToMany(() => ReviewEntity, (review) => review.movie)
   reviews: ReviewEntity[];
+
+  @ManyToMany(() => ActorEntity, (actor) => actor.movies)
+  @JoinTable({
+    name: 'movie_actors',
+    joinColumn: {
+      name: "movie_id",
+      referencedColumnName: 'id'
+    },
+    inverseJoinColumn: {
+      name: 'actor_id',
+      referencedColumnName: 'id'
+    }
+  })
+  actors: ActorEntity[];
 
   @CreateDateColumn({
     name: 'created_at',
