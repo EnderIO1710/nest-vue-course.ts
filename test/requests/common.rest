@@ -1,0 +1,16 @@
+GET http://127.0.0.1:9999/@me
+Authorization: Bearer 1234
+User-Agent: ggg
+
+###
+
+POST http://127.0.0.1:9999/
+Content-type: application/json; charset=utf-8
+
+{
+  "title": "PopGop"
+}
+
+###
+
+GET http://127.0.0.1:9999/@me
