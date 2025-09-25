@@ -1,78 +1,98 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-// import { InjectRepository } from '@nestjs/typeorm';
-// import { MovieEntitie } from './entities/movie.entitie';
-// import { In, Repository } from 'typeorm';
-// import { MovieDto, updateIsPublicDto } from './dto/movie.dto';
-// import { ActorEntity } from 'src/actor/entities/actor.entity';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { MovieDto, updateIsPublicDto } from './dto/movie.dto';
+import { Movie } from '@prisma/client';
+
 
 @Injectable()
 export class MovieService {
-  // constructor(
-  //   @InjectRepository(MovieEntitie) 
-  //   private readonly movieRepository: Repository<MovieEntitie>,
 
-  //   @InjectRepository(ActorEntity) 
-  //   private readonly actorRepository: Repository<ActorEntity>,
-  // ) {}
+  constructor(
+    private readonly prismaService: PrismaService
+  ) {}
 
-  // async findAll(): Promise<MovieEntitie[]> {
-  //   return await this.movieRepository.find({
-  //     // where: {
-  //     //   isAvailable: true
-  //     // },
-  //     // order: {
-  //     //   createdAt: 'desc'
-  //     // },
-  //   });
-  // }
+  async findAll() {
+    return await this.prismaService.movie.findMany({
+      where: {
+        isAvailable: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      select: {
+        title: true,
+        id: true,
+        actors: {
+          select:{
+            id: true,
+            name: true
+          },
+        },
+      }
+    });
+  }
 
-  // async findById(id: string): Promise<MovieEntitie> {
-  //   const movie = await this.movieRepository.findOne({
-  //     where: {
-  //       id,
-  //     },
-  //     relations: ['actors'],
-  //   });
+  async findById(id: string): Promise<Movie> {
+    const movie = await this.prismaService.movie.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        actors: true,
+      },
+    });
 
-  //   if(!movie) throw new NotFoundException('Фильма нет');
+    if(!movie || !movie.isAvailable) throw new NotFoundException('Фильма нет');
 
-  //   return movie;
-  // }
+    return movie;
+  }
 
-  // /*
-  //   dto: CreateMovieDto - Данные прошедшие валидацию
-  //   Затем используется MovieEntitie Для записи в описанную таблицу
-  // */
-  // async create(dto: MovieDto):Promise<MovieEntitie> {
-  //   const {title, releaseYear, actorIds} = dto;
+  /*
+    dto: CreateMovieDto - Данные прошедшие валидацию
+    Затем используется MovieEntitie Для записи в описанную таблицу
+  */
+  async create(dto: MovieDto):Promise<Movie> {
+    const {title, releaseYear, actorIds} = dto;
 
-  //   const actors = await this.actorRepository.find({
-  //     where: {
-  //       id: In(actorIds)
-  //     }
-  //   });
+    const actors = await this.prismaService.actor.findMany({
+      where: {
+        id: {in:actorIds}
+      },
+    });
 
-  //   if (!actors || !actors.length)
-  //     throw new NotFoundException('asd')
+    if (!actors || !actors.length)
+      throw new NotFoundException('asd')
 
-  //   const movie = this.movieRepository.create({
-  //     title,
-  //     releaseYear,
-  //     actors,
-  //   });
+    const movie = await this.prismaService.movie.create({
+      data: {
+        title,
+        releaseYear,
+        actors: {
+          connect: actors.map((actor) => ({
+            id: actor.id
+          })),
+        },
+      },
+    });
 
-  //   return await this.movieRepository.save(movie);
-  // }
+    return movie
+  }
 
-  // async update(id: string, dto: MovieDto):Promise<Boolean> {
-  //   const movie = await this.findById(id); // Проверка по ид
+  async update(id: string, dto: MovieDto):Promise<Boolean> {
+    const movie = await this.findById(id); // Проверка по ид
 
-  //   Object.assign(movie, dto); 
+    await this.prismaService.movie.update({
+      where: {
+        id: movie.id,
+      },
+      data: {
+        title: dto.title,
+        releaseYear: dto.releaseYear,
+      }
+    }); // сейф в бд
 
-  //   await this.movieRepository.save(movie); // сейф в бд
-
-  //   return true;
-  // }
+    return true;
+  }
 
   // async updateIsPublic(id: string, dto: updateIsPublicDto): Promise<MovieEntitie> {
   //   const movie = await this.findById(id);
@@ -84,11 +104,15 @@ export class MovieService {
   //   return movie;
   // }
 
-  // async delete(id: string): Promise<string> {
-  //   const movie = await this.findById(id);
+  async delete(id: string): Promise<string> {
+    const movie = await this.findById(id);
     
-  //   await this.movieRepository.remove(movie);
+    await this.prismaService.movie.delete({
+      where: {
+        id,
+      },
+    });
 
-  //   return movie.id;
-  // }
+    return movie.id;
+  }
 }

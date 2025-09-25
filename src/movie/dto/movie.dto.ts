@@ -11,8 +11,8 @@ export class MovieDto {
   @Max(new Date().getFullYear())
   releaseYear: number;
 
-  @IsArray()
-  @IsUUID('4', { each: true })
+  // @IsArray()
+  // @IsUUID('4', { each: true })
   actorIds: string[];
 }
 

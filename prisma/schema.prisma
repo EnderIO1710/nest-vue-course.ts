@@ -6,10 +6,81 @@
 
 generator client {
   provider = "prisma-client-js"
-  // output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("POSTGRES_URI")
+}
+
+// Фильмы
+model Movie {
+  id String @id @default(uuid())
+
+  title       String
+  description String?
+  releaseYear Int @map("release_year")
+  rating Float @default(0.0)
+  isAvailable Boolean @map("is_available") @default(false)
+
+  genre Genre @default(DRAMA)
+
+  // Связи: 1 фильм = много отзывов
+  // Так как отзывов много ставим массив
+  reviews Review[] @relation("movie_reviews")
+
+  // Связи: 1 фильм = 1 много актеров
+  actors Actor[] @relation("movie_actors")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([releaseYear])
+  @@map("movies")
+}
+
+// Отзывы
+model Review {
+  id String @id @default(uuid())
+
+  text String
+  rating Decimal @default(0.0)
+
+  // Связи: 1 отзыв = 1 фильм
+
+  // field - Позволяет указать какие поля в текущей модели будут использоваться для связи
+  // с другой моделью. В данном случае с фильмами
+  // references - указываем поле, которое будет использоваться для связи на другой таблице
+  movie Movie @relation("movie_reviews", fields: [movieId], references: [id], onDelete: Cascade)
+  // ид фильма к которому привязан отзыв
+  movieId String @map("movie_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("reviews")
+}
+
+// Актеры
+model Actor {
+  id String @id @default(uuid())
+
+  name String
+
+  // Связи: 1 актер = много филмов
+  movies Movie[] @relation("movie_actors")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("actors")
+}
+
+enum Genre {
+  ACTION
+  CAMEDY
+  DRAMA
+  HORROR
+
+  @@map("enum_ganres")
 }

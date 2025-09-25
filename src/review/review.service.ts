@@ -1,27 +1,28 @@
 import { Injectable } from '@nestjs/common';
-// import { InjectRepository } from '@nestjs/typeorm';
-// import { ReviewEntity } from './entity/review.entity';
-// import { Repository } from 'typeorm';
-// import { CreateReviewDto } from './dto/create-review.dto';
-// import { MovieService } from 'src/movie/movie.service';
+import { CreateReviewDto } from './dto/create-review.dto';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { Review } from '@prisma/client';
 
 @Injectable()
 export class ReviewService {
-//     constructor(
-//       @InjectRepository(ReviewEntity) 
-//       private readonly reviewRepository: Repository<ReviewEntity>,
-//       private readonly movieService: MovieService,
-//     ) {}
+    constructor(
+      private readonly prismaService: PrismaService
+    ) {}
 
-//     async create(dto: CreateReviewDto): Promise<ReviewEntity>{
-//       const {text, rating, movieId} = dto
-//       const movie = await this.movieService.findById(movieId); // Получаем фильм
-
-//       const review = this.reviewRepository.create({
-//         text,
-//         rating,
-//         movie
-//       });
-//       return await this.reviewRepository.save(review);
-//     }
+    async create(dto: CreateReviewDto): Promise<Review>{
+      const {text, rating, movieId} = dto
+   
+      const review = this.prismaService.review.create({
+       data: {
+        text,
+        rating,
+        movie: {
+          connect: {
+            id: movieId,
+          },
+        },
+       },
+      });
+      return review;
+    }
 }

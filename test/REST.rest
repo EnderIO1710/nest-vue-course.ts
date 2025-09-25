@@ -5,8 +5,8 @@ Content-type: application/json; charset=utf-8
   "title": "PopGop",
   "releaseYear": 1999,
   "actorIds": [
-    "59668ed0-6e2a-48e3-8622-b3df43aa3267",
-    "f370f8ef-32b2-4e8f-97c7-82457a34378b"
+    "95640883-6f8d-47b4-8548-5cb0eb1f1892",
+    "837cfa43-cc5f-4924-a7e1-d0ffd09c62dc"
   ]
 }
 
@@ -16,7 +16,7 @@ GET http://127.0.0.1:9999/movie/
 
 ###
 
-GET http://127.0.0.1:9999/movie/73837381-4851-4bb2-92dd-2f8a5e68fc4d
+GET http://127.0.0.1:9999/movie/48bfb25f-c7f6-467d-b4ea-d4c311f50138
 
 ###
 
@@ -24,7 +24,7 @@ DELETE http://127.0.0.1:9999/movie/1
 
 ###
 
-PUT http://127.0.0.1:9999/movie/2
+PUT http://127.0.0.1:9999/movie/48bfb25f-c7f6-467d-b4ea-d4c311f50138
 Content-type: application/json; charset=utf-8
 
 {
@@ -49,7 +49,7 @@ Content-type: application/json; charset=utf-8
 {
   "text": "Goood",
   "rating": 9.6,
-  "movieId": "fce3b498-85d4-4404-997d-a1290c9763ec"
+  "movieId": "48bfb25f-c7f6-467d-b4ea-d4c311f50138"
 }
 
 ### Actor http://127.0.0.1:999/actor/
@@ -58,5 +58,5 @@ POST http://127.0.0.1:9999/actor/
 Content-type: application/json; charset=utf-8
 
 {
-  "name": "Body"
+  "name": "header"
 }
