@@ -13,6 +13,22 @@ datasource db {
   url      = env("POSTGRES_URI")
 }
 
+// Пользователи
+model User {
+  id String @id @default(uuid())
+  
+  username String
+  email String @unique
+  password String
+
+  isActive Boolean @map("is_active") @default(true)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
 // Фильмы
 model Movie {
   id String @id @default(uuid())
