@@ -11,7 +11,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe) // Устанавливает валидацию получаемых данных
 
   app.useGlobalInterceptors(new ResponceInterceptor());
-  app.useGlobalFilters(new AllExceptionsFilter());
+  // app.useGlobalFilters(new AllExceptionsFilter());
 
 
   const config = new DocumentBuilder().setTitle('Nest Course API').setDescription('Автодокументация, пробеум и не жалеем (может быть)').setVersion('1.0.0').build();
