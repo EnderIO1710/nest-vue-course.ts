@@ -3,7 +3,8 @@ import { AuthService } from './auth.service';
 import { RegisterRequest } from './dto/register.dto';
 import { LoginRequest } from './dto/login.dto';
 import type { Request, Response } from 'express';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { AuthResponse } from './dto/auth.dto';
 
 /** endpoints http://127.0.0.1:9999/auth/
  * register/ - Регистрация пользователя, доступен всем
@@ -17,6 +18,9 @@ export class AuthController {
     summary: 'Создание пользователя',
     description: 'Создает новый аккаунт пользователя'
   })
+  @ApiOkResponse({ type: AuthResponse})
+  @ApiBadRequestResponse({description: 'Некорректные входные данные'})
+  @ApiConflictResponse({description: 'Пользователь с такой почтой уже существует'})
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   async register(@Res({passthrough: true}) res: Response, @Body() dto: RegisterRequest) {
@@ -27,6 +31,9 @@ export class AuthController {
     summary: 'Вход в систему',
     description: 'Авторизует пользователя и выдает токен доступа'
   })
+  @ApiOkResponse({ type: AuthResponse})
+  @ApiBadRequestResponse({description: 'Некорректные входные данные'})
+  @ApiNotFoundResponse({description:'Пользователь не найден'})
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Res({passthrough: true}) res: Response, @Body() dto: LoginRequest) {
@@ -37,6 +44,8 @@ export class AuthController {
     summary: 'Обновление токена',
     description: 'Генерируют новы йтокен доступа'
   })
+  @ApiOkResponse({ type: AuthResponse})
+  @ApiUnauthorizedResponse({description:'Недействительные refresh-токен'})
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(@Req() req: Request, @Res({passthrough: true}) res: Response) {
