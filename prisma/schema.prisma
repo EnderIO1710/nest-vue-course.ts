@@ -20,7 +20,9 @@ model User {
   username String
   email String @unique
   password String
+  pucture String?
 
+  isVerified Boolean @default(false) @map("is_verified")
   isActive Boolean @map("is_active") @default(true)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -28,6 +30,7 @@ model User {
 
   @@map("users")
 }
+
 
 // Фильмы
 model Movie {
