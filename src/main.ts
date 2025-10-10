@@ -27,11 +27,12 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ResponceInterceptor());
   setupSwagger(app);
 
-  app.enableCors({
-    origin: config.getOrThrow<string>('ALLOWED_ORIGIN'),
-    credentials: true,
-    exposedHeaders: ['set-cookie']
-  })
+  // app.enableCors({
+  //   origin: config.getOrThrow<string>('ALLOWED_ORIGIN'),
+  //   credentials: true,
+  //   exposedHeaders: ['set-cookie']
+  // })
+  app.enableCors();
   await app.listen(config.getOrThrow<number>('APPLICATION_PORT') ?? 9999);
 }
 bootstrap();

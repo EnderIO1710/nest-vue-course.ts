@@ -1,10 +1,14 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterRequest } from './dto/register.dto';
 import { LoginRequest } from './dto/login.dto';
 import type { Request, Response } from 'express';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { AuthResponse } from './dto/auth.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { Authorization } from './decorators/authorization.decorator';
+import { Authorized } from './decorators/authorized.decorator';
+import { type User } from '@prisma/client';
 
 /** endpoints http://127.0.0.1:9999/auth/
  * register/ - Регистрация пользователя, доступен всем
@@ -59,5 +63,11 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async logout(@Res({passthrough: true}) res: Response) {
     return await this.authService.logout(res);
+  }
+
+  @Authorization()
+  @Get('@me')
+  async me(@Authorized() user: User) {
+    return user;
   }
 }

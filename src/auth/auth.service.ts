@@ -45,7 +45,7 @@ export class AuthService {
       },
     });
 
-    return this.auth(res, user.id)
+    return this.auth(res, user.id, user.username)
   };
 
   async login(res: Response, dto: LoginRequest) {
@@ -58,6 +58,7 @@ export class AuthService {
       select: {
         id: true,
         password: true,
+        username: true,
       },
     });
 
@@ -67,7 +68,12 @@ export class AuthService {
 
     if(!isValidPassword) { throw new NotFoundException('Пользователь не найден') }
 
-    return this.auth(res, user.id)
+    //  jwt
+    return this.auth(res, user.id, user.username)
+    
+    // return { // Возвращаем данные
+    //   user
+    // };
   }
 
   async refresh(req: Request, res: Response) {
@@ -84,12 +90,13 @@ export class AuthService {
         },
         select: {
           id: true,
+          username: true,
         },
       });
 
       if(!user) { throw new NotFoundException('Пользователь не найден')};
 
-      return this.auth(res, user.id);
+      return this.auth(res, user.id, user.username);
     }
   }
 
@@ -97,16 +104,30 @@ export class AuthService {
     this.setCookie(res, 'refreshToken', new Date(0))
   }
 
-  // todo TTL преобразование, нужно создать утилиту
-  private auth(res: Response, id: string) {
-    const {accessToken, refreshToken} = this.generateTokens(id);
-    this.setCookie(res, refreshToken, new Date(Date.now() + (60*60*24*7)));
+  async validate(id: string) {
+    const user = await this.prismaService.user.findUnique({
+      where: {
+        id,
+      },
+    });
 
-    return {accessToken};
+    if(!user) { throw new NotFoundException('Пользователь не найден')};
+
+    return user
   }
 
-  private generateTokens(id: string) {
+  // todo TTL преобразование, нужно создать утилиту
+  private auth(res: Response, id: string, username: string) {
+    const {accessToken, refreshToken} = this.generateTokens(id, username);
+
+    this.setCookie(res, refreshToken, new Date(Date.now() + (60*60*24*7)));
+
+    return {accessToken, refreshToken};
+  }
+
+  private generateTokens(id: string, username: string) {
     const payload: JwtPayload = { id };
+    // const payload = { sub: id, username: username };
 
     const accessToken = this.jwtService.sign(payload, {
       expiresIn: this.JWT_ACCESS_TOKEN_TTL

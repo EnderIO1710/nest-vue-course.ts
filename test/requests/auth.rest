@@ -20,5 +20,19 @@ Content-type: application/json; charset=utf-8
 ### refresh
 POST http://127.0.0.1:9999/auth/refresh/ HTTP/1.1
 Content-type: application/json; charset=utf-8
-refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE0N2MyMWEwLTg3YmMtNGI0Ni05ZjYzLTY0YzNkMzZmMjYwNiIsImlhdCI6MTc1ODg5ODY5NywiZXhwIjoxNzU4OTA1ODk3fQ.FI8eYW5uE82nAi94RUdIiweAx2eLh0YDHDp21Xleszo
+refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE0N2MyMWEwLTg3YmMtNGI0Ni05ZjYzLTY0YzNkMzZmMjYwNiIsImlhdCI6MTc2MDAxODE2OCwiZXhwIjoxNzYwNjIyOTY4fQ.IwSROQnpM62_a1gFUAUAPRM54890uoWnZ2ONXo5XrEA
 
+### refresh
+POST http://127.0.0.1:9999/auth/refresh/ HTTP/1.1
+Content-type: application/json; charset=utf-8
+refreshToken: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE0N2MyMWEwLTg3YmMtNGI0Ni05ZjYzLTY0YzNkMzZmMjYwNiIsImlhdCI6MTc2MDAxODI4NSwiZXhwIjoxNzYwNjIzMDg1fQ.Obcze5f1rAKsEwdXogpuNvRsdCizUxg4gAIyNnXDNq4; Domain=127.0.0.1; Path=/; Expires=Thu, 09 Oct 2025 14:08:10 GMT; HttpOnly; SameSite=None
+
+###
+
+GET http://127.0.0.1:9999/auth/@me HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE0N2MyMWEwLTg3YmMtNGI0Ni05ZjYzLTY0YzNkMzZmMjYwNiIsImlhdCI6MTc2MDAxODI4NSwiZXhwIjoxNzYwMDI1NDg1fQ.AfI4ZUoVsTuc93ziJA9FjHZvRu33m885uy9tOy5yz6M
+
+###
+
+GET http://127.0.0.1:9999/logout HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE0N2MyMWEwLTg3YmMtNGI0Ni05ZjYzLTY0YzNkMzZmMjYwNiIsImlhdCI6MTc2MDAxODI4NSwiZXhwIjoxNzYwMDI1NDg1fQ.AfI4ZUoVsTuc93ziJA9FjHZvRu33m885uy9tOy5yz6M
